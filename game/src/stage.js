@@ -105,8 +105,8 @@ export class Stage {
     const fill = new THREE.DirectionalLight(0x5a6a8a, 0.7);
     fill.position.set(-6, 4, 5);
     this.scene.add(fill);
-    this.rimP1 = new THREE.PointLight(FIGHTERS.rustbucket.color, 4, 7);
-    this.rimP2 = new THREE.PointLight(FIGHTERS.sprocket.color, 4, 7);
+    this.rimP1 = new THREE.PointLight(FIGHTERS.rustbucket.color, 9, 10);
+    this.rimP2 = new THREE.PointLight(FIGHTERS.sprocket.color, 9, 10);
     this.scene.add(this.rimP1, this.rimP2);
 
     this.buildFloor();
@@ -120,7 +120,7 @@ export class Stage {
     tex.repeat.set(8, 2);
     const floor = new THREE.Mesh(
       new THREE.PlaneGeometry(40, 14),
-      new THREE.MeshStandardMaterial({ map: tex, color: 0x8a8580, roughness: 0.95 }),
+      new THREE.MeshStandardMaterial({ map: tex, color: 0x6e6963, roughness: 0.95 }),
     );
     floor.rotation.x = -Math.PI / 2;
     floor.position.set(0, 0, -2);
@@ -139,9 +139,9 @@ export class Stage {
 
   buildBackdrop() {
     // Desaturated, darker props BEHIND the fighting plane so fighters pop.
-    const dark = new THREE.MeshStandardMaterial({ color: 0x3d3630, roughness: 1 });
-    const dark2 = new THREE.MeshStandardMaterial({ color: 0x2e2a33, roughness: 1 });
-    const rust = new THREE.MeshStandardMaterial({ color: 0x5a3a28, roughness: 1 });
+    const dark = new THREE.MeshStandardMaterial({ color: 0x292420, roughness: 1 });
+    const dark2 = new THREE.MeshStandardMaterial({ color: 0x1e1a21, roughness: 1 });
+    const rust = new THREE.MeshStandardMaterial({ color: 0x3a2a1e, roughness: 1 });
     const add = (m, x, y, z, ry = 0) => { m.position.set(x, y, z); m.rotation.y = ry; this.scene.add(m); return m; };
 
     // Scrap piles left and right.
@@ -173,13 +173,13 @@ export class Stage {
   buildFighter(def) {
     const g = new THREE.Group();
     const main = new THREE.MeshStandardMaterial({
-      map: rustTexture(def.id === 'rustbucket' ? '#a33d1e' : '#177a6c', '#e8e0d0'),
+      map: rustTexture(def.id === 'rustbucket' ? '#c1441c' : '#0d9a82', '#e8e0d0'),
       roughness: 0.75, metalness: 0.35,
     });
     const dark = new THREE.MeshStandardMaterial({ color: 0x2a2320, roughness: 0.9, metalness: 0.4 });
     const accent = new THREE.MeshStandardMaterial({
       color: def.color, roughness: 0.5, metalness: 0.3,
-      emissive: def.color, emissiveIntensity: 0.25,
+      emissive: def.color, emissiveIntensity: 0.45,
     });
     const eyeMat = new THREE.MeshStandardMaterial({
       color: 0x111111, emissive: 0xffe08a, emissiveIntensity: 1.6,
@@ -352,6 +352,18 @@ export class Stage {
         armRExt = ext;
         parts.armR.rotation.z = Math.PI / 2 * ext;
         parts.armR.rotation.x = 0;
+      } else if (f.moveId === 'super' && isRust) {
+        // PISTON FRENZY: both pistons at full extension, alternating twice
+        // as fast as the barrage — a wall of fists.
+        const phase = Math.floor(mf / 2) % 2 === 0;
+        armRExt = phase ? ext : ext * 0.35;
+        armLExt = phase ? ext * 0.35 : ext;
+        parts.armR.rotation.z = Math.PI / 2 * armRExt;
+        parts.armL.rotation.z = Math.PI / 2 * armLExt;
+        lean = 0.18 * ext;
+      } else if (f.moveId === 'super' && !isRust) {
+        spin = mf * 0.95; // CYCLONE SPIN: faster, harder spin than the dash
+        lean = 0.32;
       } else if (f.moveId === 'special' && isRust) {
         // Double barrage: both pistons alternate.
         const phase = Math.floor(mf / 3) % 2 === 0;
@@ -398,7 +410,7 @@ export class Stage {
     const flashing = f.flash > 0;
     for (const mat of model.flashMats) {
       mat.emissive.setHex(def.color);
-      mat.emissiveIntensity = flashing ? 0.7 : 0.25;
+      mat.emissiveIntensity = flashing ? 1.1 : 0.45;
     }
     // Block flash: shield pulses.
     parts.shield.visible = f.state === 'block' || f.state === 'blockstun';

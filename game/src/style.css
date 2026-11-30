@@ -15,14 +15,43 @@ body { font-family: "Trebuchet MS", Verdana, sans-serif; color: #f5ead9; }
 .name { font-size: 20px; font-weight: 900; letter-spacing: 1px; text-shadow: 0 2px 0 #000; }
 .bar {
   --fc: #ff7a3c;
-  height: 22px; margin-top: 4px; background: #241a16; border: 2px solid #000;
+  position: relative;
+  height: 26px; margin-top: 4px; background: #241a16; border: 3px solid #000;
   outline: 1px solid rgba(255,255,255,0.25); overflow: hidden;
 }
 .bar .fill {
+  position: relative; z-index: 2;
   height: 100%; width: 100%;
   background: linear-gradient(180deg, var(--fc), #7a1f05);
   transition: width 0.12s linear;
 }
+/* Damage chunk: a pale ghost of the health just lost, draining slowly
+   behind the real fill so every hit reads as a visible bite. */
+.bar .ghost {
+  position: absolute; z-index: 1; top: 0; left: 0;
+  height: 100%; width: 100%;
+  background: linear-gradient(180deg, #ffe9a8, #e8a33c);
+  transition: width 0.9s ease 0.45s;
+}
+/* SCRAP METER under the health bar; pulses gold when full (SUPER ready). */
+.meter {
+  position: relative; height: 13px; margin-top: 4px;
+  background: #17110d; border: 2px solid #000;
+  outline: 1px solid rgba(255,255,255,0.2); overflow: hidden;
+}
+.meter .mfill {
+  height: 100%; width: 0%;
+  background: linear-gradient(180deg, #8a6a20, #5c430e);
+  transition: width 0.15s linear;
+}
+.meter .meter-label {
+  position: absolute; top: -1px; left: 5px;
+  font-size: 9px; font-weight: 900; letter-spacing: 2px; color: rgba(255,255,255,0.85);
+  text-shadow: 0 1px 0 #000;
+}
+.side.right .meter .meter-label { left: auto; right: 5px; }
+.meter.full { outline: 2px solid #ffd23c; box-shadow: 0 0 14px rgba(255,210,60,0.8); }
+.meter.full .mfill { background: linear-gradient(180deg, #ffe970, #ffb400); }
 .sub { margin-top: 3px; font-size: 14px; font-weight: 700; text-shadow: 0 1px 0 #000; }
 .pips { color: #ffd23c; letter-spacing: 2px; }
 .timer {
@@ -42,14 +71,29 @@ body { font-family: "Trebuchet MS", Verdana, sans-serif; color: #f5ead9; }
   pointer-events: none;
 }
 .banner-main {
-  font-size: 84px; font-weight: 900; letter-spacing: 6px; color: #ffd23c;
-  text-shadow: 0 4px 0 #7a1f05, 0 8px 24px rgba(0,0,0,0.7);
+  font-size: 104px; font-weight: 900; letter-spacing: 8px; color: #ffd23c;
+  -webkit-text-stroke: 3px #3a0d02;
+  text-shadow: 0 5px 0 #7a1f05, 0 10px 28px rgba(0,0,0,0.75);
 }
-.banner-sub { font-size: 22px; font-weight: 700; text-shadow: 0 2px 0 #000; margin-top: 6px; }
+.banner-sub { font-size: 24px; font-weight: 800; text-shadow: 0 2px 0 #000; margin-top: 6px; }
 #tag {
   position: fixed; top: 52%; left: 0; right: 0; text-align: center; z-index: 6;
-  font-size: 30px; font-weight: 900; letter-spacing: 3px; color: #9fd8ff;
+  font-size: 34px; font-weight: 900; letter-spacing: 3px; color: #9fd8ff;
   text-shadow: 0 2px 0 #000, 0 0 18px rgba(159,216,255,0.8); pointer-events: none;
+}
+/* COUNTER! popup at the contact point: big, slanted, impossible to miss. */
+#counter-pop {
+  position: fixed; z-index: 7; pointer-events: none;
+  transform: translate(-50%, -50%) rotate(-7deg);
+  font-size: 52px; font-weight: 900; letter-spacing: 2px; color: #ffb03a;
+  -webkit-text-stroke: 2px #40160a;
+  text-shadow: 0 3px 0 #7a1f05, 0 0 26px rgba(255,140,40,0.9), 0 6px 18px rgba(0,0,0,0.7);
+}
+#counter-pop.pop { animation: counter-pop 0.75s ease-out; }
+@keyframes counter-pop {
+  0% { transform: translate(-50%, -50%) rotate(-7deg) scale(0.4); }
+  35% { transform: translate(-50%, -50%) rotate(-7deg) scale(1.25); }
+  100% { transform: translate(-50%, -50%) rotate(-7deg) scale(1); }
 }
 
 /* --- versus screen --- */
@@ -72,8 +116,14 @@ body { font-family: "Trebuchet MS", Verdana, sans-serif; color: #f5ead9; }
 }
 .fighter-name { font-size: 30px; font-weight: 900; color: var(--fc); letter-spacing: 2px; }
 .fighter-tag { font-size: 14px; font-style: italic; opacity: 0.9; margin: 2px 0 12px; }
-.move { margin-bottom: 10px; }
+.move { margin-bottom: 8px; }
 .move-name { font-size: 17px; font-weight: 900; letter-spacing: 1px; }
+.move.super .move-name { color: #ffd23c; text-shadow: 0 0 10px rgba(255,210,60,0.55); }
+.move.super .reach { border-color: #ffd23c; }
+.meter-note {
+  font-size: 12.5px; font-weight: 700; line-height: 1.35; margin-top: 8px;
+  color: #ffd9a0;
+}
 .reach { height: 12px; background: #241a16; border: 1px solid #000; margin: 3px 0; }
 .reach-fill { height: 100%; }
 .move-note { font-size: 13px; opacity: 0.9; }

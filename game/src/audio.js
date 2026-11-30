@@ -59,5 +59,6 @@ export class AudioSynth {
   whoosh() { this._noise(0.14, 1400, 0.07); }
   thud() { this._tone(90, 0.1, 'sine', 0.18, 45); }
   bell() { this._tone(1180, 0.7, 'sine', 0.22); this._tone(1760, 0.5, 'sine', 0.1); }
+  super() { this._tone(200, 0.3, 'sawtooth', 0.2, 940); this._noise(0.22, 2600, 0.16); this._tone(140, 0.3, 'sine', 0.26, 60); }
   uiClick() { this._tone(520, 0.05, 'square', 0.08); }
 }

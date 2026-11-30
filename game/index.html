@@ -16,21 +16,24 @@
   <div class="topbar">
     <div class="side left">
       <div class="name" id="name-p1">RUSTBUCKET</div>
-      <div class="bar" id="bar-p1"><div class="fill" id="hp-p1"></div></div>
+      <div class="bar" id="bar-p1"><div class="ghost" id="ghost-p1"></div><div class="fill" id="hp-p1"></div></div>
+      <div class="meter" id="meterbar-p1"><div class="mfill" id="meter-p1"></div><span class="meter-label">SCRAP</span></div>
       <div class="sub"><span class="pips" id="pips-p1">○○</span> <span class="hpnum" id="hp-num-p1">100</span></div>
     </div>
     <div class="timer" id="timer">60</div>
     <div class="side right">
       <div class="name" id="name-p2">SPROCKET</div>
-      <div class="bar" id="bar-p2"><div class="fill" id="hp-p2"></div></div>
+      <div class="bar" id="bar-p2"><div class="ghost" id="ghost-p2"></div><div class="fill" id="hp-p2"></div></div>
+      <div class="meter" id="meterbar-p2"><div class="mfill" id="meter-p2"></div><span class="meter-label">SCRAP</span></div>
       <div class="sub"><span class="hpnum" id="hp-num-p2">100</span> <span class="pips" id="pips-p2">○○</span></div>
     </div>
   </div>
-  <div class="hint">P1: A/D move · W jump · S block · F jab · T lunge · G heavy · H special &nbsp;|&nbsp; P2: Arrows · Up · Down · K/J/L/; &nbsp;|&nbsp; M mute</div>
+  <div class="hint">P1: A/D move · W jump · S block · F jab · G heavy · H special &nbsp;|&nbsp; P2: Arrows · Up · Down · K/J/L/; &nbsp;|&nbsp; full SCRAP meter: special = SUPER &nbsp;|&nbsp; M mute</div>
 </div>
 
 <div id="banner" class="hidden"></div>
 <div id="tag" class="hidden"></div>
+<div id="counter-pop" class="hidden">COUNTER!</div>
 
 <div id="versus">
   <h1>SCRAP KINGS</h1>
@@ -40,7 +43,7 @@
     <button id="cpu-toggle" class="on">CPU P2: ON — solo play</button>
     <button id="fight-btn" class="primary">FIGHT — Enter or click</button>
   </div>
-  <p class="versus-note">Best of 3 rounds · 60 seconds · block holds chip damage · double-tap a direction to dash</p>
+  <p class="versus-note">Best of 3 rounds · 60 seconds · block holds chip damage · double-tap a direction to dash · land hits to fill the SCRAP METER — at full, SPECIAL unleashes a SUPER · punish a whiffed heavy for a COUNTER-HIT (+50%)</p>
 </div>
 
 <div id="winner" class="hidden">

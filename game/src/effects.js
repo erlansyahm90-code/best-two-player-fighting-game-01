@@ -19,17 +19,18 @@ export class Effects {
     const mat = new THREE.MeshBasicMaterial({ color, transparent: true });
     const parts = [];
     for (let i = 0; i < count; i++) {
-      // Star burst: thin radiating spikes + a few hot cores.
-      const spike = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.05, 0.05), mat);
+      // Star burst: long radiating spikes + a hot core, sized to read at
+      // thumbnail scale.
+      const spike = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.075, 0.075), mat);
       const a = (i / count) * Math.PI * 2 + Math.random() * 0.5;
       spike.rotation.z = a;
-      spike.position.set(Math.cos(a) * 0.2, Math.sin(a) * 0.2, 0);
+      spike.position.set(Math.cos(a) * 0.3, Math.sin(a) * 0.3, 0);
       const v = speed * (0.6 + Math.random() * 0.8);
       parts.push({ mesh: spike, vx: Math.cos(a) * v, vy: Math.sin(a) * v, spin: (Math.random() - 0.5) * 12 });
       group.add(spike);
     }
     const core = new THREE.Mesh(
-      new THREE.SphereGeometry(kind === 'big' ? 0.22 : 0.14, 10, 10),
+      new THREE.SphereGeometry(kind === 'big' ? 0.34 : 0.21, 10, 10),
       new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true }),
     );
     group.add(core);
@@ -39,11 +40,11 @@ export class Effects {
   }
 
   spawnHitSparks(x, y, size = 'small') {
-    this._burst(x, y, size, size === 'big' ? 12 : 8, size === 'big' ? 7 : 5);
+    this._burst(x, y, size, size === 'big' ? 16 : 10, size === 'big' ? 8.5 : 6);
   }
 
   spawnBlockSparks(x, y) {
-    this._burst(x, y, 'block', 8, 4);
+    this._burst(x, y, 'block', 10, 5);
   }
 
   spawnDust(x, y) {

@@ -1,4 +1,4 @@
-// SCRAP KINGS — screenshot scenes, behind ?shot=cover|block|ko|versus.
+// SCRAP KINGS — screenshot scenes, behind ?shot=cover|block|ko|versus|counter.
 // Each scene drives the real game objects into a posed moment (the same
 // fighters, HUD and overlays a player sees), renders it, and the main loop
 // sets window.__shotReady so the maker's screenshot tool knows the frame
@@ -30,6 +30,8 @@ export function stageShot(name, game) {
     // on Sprocket's cheek, Sprocket's feet leaving the ground from knockback.
     p1.hp = 100;
     p2.hp = 62; // chunked health bar
+    p1.meter = 100; // SCRAP METER full and glowing: SUPER ready
+    p2.meter = 35;
     startMove(p1, 'heavy');
     p1.moveFrame = 14; // first active frame: fist at full extension
     p2.state = 'hitstun';
@@ -49,6 +51,8 @@ export function stageShot(name, game) {
     // sparks, chip damage only on the health bar.
     p1.hp = 97; // chip only
     p2.hp = 100;
+    p1.meter = 40;
+    p2.meter = 65;
     p1.state = 'block';
     p1.blocking = true;
     p1.blockFlash = 12;
@@ -68,6 +72,8 @@ export function stageShot(name, game) {
     p1.wins = 1;
     p1.hp = 78;
     p2.hp = 0;
+    p1.meter = 80;
+    p2.meter = 20;
     p1.state = 'victory';
     p1.stateFrame = 0;
     p2.state = 'down';
@@ -78,6 +84,28 @@ export function stageShot(name, game) {
     game.hud.update(p1, p2, 21);
     game.hud.setBanner('K.O.', 'RUSTBUCKET takes round 1');
     game.timerFrames = 21 * 60;
+    return;
+  }
+
+  if (name === 'counter') {
+    // COUNTER-HIT: Rustbucket's piston punch WHIFFED at full extension and
+    // Sprocket reads it — its spark jab lands during the long recovery.
+    // The bold COUNTER! popup sits at the contact point.
+    resetFighterForRound(p1, -0.85, 1);
+    resetFighterForRound(p2, 0.62, -1);
+    p1.hp = 71; // already bitten once, about to be bitten harder
+    p2.hp = 88;
+    p1.meter = 30;
+    p2.meter = 58;
+    startMove(p1, 'heavy');
+    p1.moveFrame = 14 + 4 + 9; // whiffed: 9 frames into the 30-frame recovery
+    startMove(p2, 'light');
+    p2.moveFrame = 4; // first active frame: the jab connects
+    p1.flash = 8;
+    game.fx.spawnHitSparks(-0.4, 1.6, 'big');
+    game.hud.update(p1, p2, 41);
+    game.hud.showCounterStill(-0.4, 2.1);
+    game.timerFrames = 41 * 60;
     return;
   }
 

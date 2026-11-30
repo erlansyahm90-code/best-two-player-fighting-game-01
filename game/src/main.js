@@ -52,7 +52,10 @@ export class Game {
       fx: this.fx,
       audio: this.audio,
       hitstop: 0,
+      counter: null, // set by combat when a counter-hit lands this step
+      super: null, // set by combat when a SUPER starts this step
     };
+    this.counterCount = 0; // counter-hits this match (play-test evidence)
 
     window.addEventListener('keydown', (e) => {
       if (e.code === 'Enter' && this.screen === 'versus') this.startMatch();
@@ -68,13 +71,15 @@ export class Game {
     window.__sk = {
       game: this,
       state: () => ({
-        screen: this.screen, round: this.round,
-        p1: { x: +this.p1.x.toFixed(2), y: +this.p1.y.toFixed(2), hp: this.p1.hp, state: this.p1.state, wins: this.p1.wins, move: this.p1.moveId },
-        p2: { x: +this.p2.x.toFixed(2), y: +this.p2.y.toFixed(2), hp: this.p2.hp, state: this.p2.state, wins: this.p2.wins, move: this.p2.moveId },
+        screen: this.screen, round: this.round, counters: this.counterCount,
+        p1: { x: +this.p1.x.toFixed(2), y: +this.p1.y.toFixed(2), hp: this.p1.hp, state: this.p1.state, wins: this.p1.wins, move: this.p1.moveId, meter: this.p1.meter, moveFrame: this.p1.moveFrame },
+        p2: { x: +this.p2.x.toFixed(2), y: +this.p2.y.toFixed(2), hp: this.p2.hp, state: this.p2.state, wins: this.p2.wins, move: this.p2.moveId, meter: this.p2.meter, moveFrame: this.p2.moveFrame },
         timer: Math.ceil(this.timerFrames / 60),
       }),
       setTimer: (s) => { this.timerFrames = Math.max(0, Math.round(s * 60)); },
       setHp: (who, hp) => { (who === 'p1' ? this.p1 : this.p2).hp = hp; },
+      setMeter: (who, v) => { (who === 'p1' ? this.p1 : this.p2).meter = v; },
+      setPos: (who, x) => { (who === 'p1' ? this.p1 : this.p2).x = x; },
       setCpu: (on) => { this.cpuOn = on; this.hud.setCpu(on); },
       start: () => this.startMatch(),
       errors: [],
@@ -124,6 +129,9 @@ export class Game {
     this.audio.uiClick();
     this.p1.wins = 0;
     this.p2.wins = 0;
+    this.p1.meter = 0; // meter carries between rounds, never between matches
+    this.p2.meter = 0;
+    this.counterCount = 0;
     this.round = 1;
     this.startRound();
   }
@@ -237,6 +245,8 @@ export class Game {
     this.applyDash(this.p2, in2);
 
     this.ctx.hitstop = 0;
+    this.ctx.counter = null;
+    this.ctx.super = null;
     updateFighter(this.p1, this.p2, in1, this.ctx, this.frame);
     updateFighter(this.p2, this.p1, in2, this.ctx, this.frame);
     if (this.ctx.hitstop > 0) this.hitstop = this.ctx.hitstop;
@@ -244,6 +254,12 @@ export class Game {
     // Blocked-hit feedback tag.
     if (this.p1.blockFlash === 12 || this.p2.blockFlash === 12) {
       this.hud.flashTag('BLOCKED');
+    }
+    // SUPER launch and counter-hit feedback.
+    if (this.ctx.super) this.hud.flashTag('SUPER!');
+    if (this.ctx.counter) {
+      this.counterCount += 1;
+      this.hud.showCounter(this.ctx.counter.x, this.ctx.counter.y);
     }
 
     // KO check.

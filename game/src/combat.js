@@ -2,16 +2,23 @@
 // plane, block + chip damage, hit-stop, knockdown and KO. No physics engine:
 // two bodies on a 1D plane, gravity only for jumps.
 
-import { MAX_HP, STAGE_HALF_WIDTH } from './fighters.js';
+import { MAX_HP, METER_MAX, STAGE_HALF_WIDTH } from './fighters.js';
 
 export const GRAVITY = 22;
 export const HITSTUN_PER_DAMAGE = 2; // frames of stun per point of damage, capped
 export const BLOCKSTUN = 10;
+// COUNTER-HIT: a clean hit on an opponent caught in the RECOVERY of their
+// committed heavy-class swing (the move flagged `whiff: true` in the data
+// table — Rustbucket's PISTON PUNCH, Sprocket's LUNGING KICK) deals bonus
+// damage and pops a COUNTER! tag at the contact point. Reading the whiff
+// and punishing it is the highest-value play in the match-up.
+export const COUNTER_DAMAGE_MULT = 1.5;
 
 export function createFighter(def, x, facing) {
   return {
     def, x, y: 0, vx: 0, vy: 0, facing,
     hp: MAX_HP,
+    meter: 0, // SCRAP METER 0..METER_MAX; full + special input = SUPER
     state: 'idle', // idle | walk | jump | block | attack | hitstun | blockstun | down | victory
     stateFrame: 0,
     moveId: null,
@@ -84,6 +91,7 @@ export function applyHit(attacker, defender, ctx, frame) {
   attacker.lastHitFrame = frame;
   const blocked = defender.state === 'block' || (defender.blocking && canAct(defender));
   const dir = defender.x >= attacker.x ? 1 : -1;
+  const contactX = defender.x - dir * 0.45;
 
   if (blocked) {
     defender.hp = Math.max(0, defender.hp - m.chip);
@@ -91,24 +99,40 @@ export function applyHit(attacker, defender, ctx, frame) {
     defender.stateFrame = 0;
     defender.blockFlash = 12;
     defender.x += dir * m.pushback * 0.5;
+    // A landed-but-blocked hit still feeds the attacker's meter, a little.
+    attacker.meter = Math.min(METER_MAX, attacker.meter + Math.ceil((m.meter || 0) * 0.3));
     ctx.fx.spawnBlockSparks(defender.x - dir * 0.4, 1.4);
     ctx.audio.clank();
     ctx.hitstop = Math.max(ctx.hitstop, 3);
     return 'blocked';
   }
 
-  defender.hp = Math.max(0, defender.hp - m.damage);
-  defender.lastMoveDamage = m.damage;
+  // Counter-hit: the defender is caught mid-recovery of a whiffed
+  // heavy-class swing — their commitment is read and punished.
+  let damage = m.damage;
+  let counter = false;
+  if (defender.state === 'attack' && defender.moveId) {
+    const dm = defender.def.moves[defender.moveId];
+    if (dm && dm.whiff && defender.moveFrame >= dm.startup + dm.active) {
+      counter = true;
+      damage = Math.ceil(m.damage * COUNTER_DAMAGE_MULT);
+    }
+  }
+
+  defender.hp = Math.max(0, defender.hp - damage);
+  defender.lastMoveDamage = damage;
   defender.flash = 8;
   defender.state = 'hitstun';
   defender.stateFrame = 0;
   defender.vx = dir * m.knockback * 6;
   defender.x += dir * m.knockback;
-  ctx.fx.spawnHitSparks(defender.x - dir * 0.45, 1.5, m.damage >= 10 ? 'big' : 'small');
-  if (m.damage >= 10) ctx.audio.bong(); else ctx.audio.clang();
-  ctx.hitstop = Math.max(ctx.hitstop, m.hitstop);
+  attacker.meter = Math.min(METER_MAX, attacker.meter + (m.meter || 0));
+  ctx.fx.spawnHitSparks(contactX, 1.5, damage >= 10 || counter ? 'big' : 'small');
+  if (counter) ctx.counter = { x: contactX, y: 1.9 }; // main loop pops COUNTER!
+  if (damage >= 10) ctx.audio.bong(); else ctx.audio.clang();
+  ctx.hitstop = Math.max(ctx.hitstop, counter ? m.hitstop + 4 : m.hitstop);
   if (m.shake) ctx.fx.shake(m.shake);
-  return 'hit';
+  return counter ? 'counter' : 'hit';
 }
 
 export function updateFighter(f, opp, input, ctx, frame) {
@@ -184,7 +208,20 @@ export function updateFighter(f, opp, input, ctx, frame) {
         ctx.audio.whoosh();
       }
       if (input.attack && f.state !== 'block' && f.y === 0) {
-        startMove(f, input.attack);
+        let moveId = input.attack;
+        // Full SCRAP METER turns the special input into the SUPER; the
+        // meter is spent only if the super actually starts.
+        if (moveId === 'special' && f.meter >= METER_MAX && f.def.moves.super) {
+          if (startMove(f, 'super')) {
+            f.meter = 0;
+            ctx.super = f.def.name; // main loop flashes the SUPER! tag
+            ctx.audio.super();
+            ctx.audio.whoosh();
+            break;
+          }
+          moveId = 'special'; // fall through to the normal special
+        }
+        startMove(f, moveId);
         ctx.audio.whoosh();
       }
       break;

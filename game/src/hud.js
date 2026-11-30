@@ -9,19 +9,20 @@ function moveRow(def, side) {
   const rows = def.keyMoves.map((km) => {
     const move = def.moves[km.key];
     const reachPct = Math.round((move.range / 2.7) * 100);
-    return `<div class="move">
-      <div class="move-name">${move.label}</div>
+    return `<div class="move${km.key === 'super' ? ' super' : ''}">
+      <div class="move-name">${km.key === 'super' ? '★ ' : ''}${move.label}</div>
       <div class="reach"><div class="reach-fill" style="width:${reachPct}%;background:${def.colorCss}"></div></div>
       <div class="move-note">${km.note}</div>
     </div>`;
   }).join('');
   const keys = side === 1
-    ? 'A/D move · W jump · S block · F jab · T lunge · G heavy · H special'
-    : 'Arrows move · Up jump · Down block · K jab · J lunge · L heavy · ; special';
+    ? 'A/D move · W jump · S block · F jab · G heavy · H special — at full SCRAP METER, H fires the SUPER'
+    : 'Arrows move · Up jump · Down block · K jab · J lunge · ; special — at full SCRAP METER, ; fires the SUPER';
   return `<div class="fighter-card" style="--fc:${def.colorCss}">
     <div class="fighter-name">${def.name}</div>
     <div class="fighter-tag">${def.tagline}</div>
     ${rows}
+    <div class="meter-note">SCRAP METER fills as your hits land. COUNTER-HIT: punish a whiffed heavy in its recovery for +50% damage.</div>
     <div class="fighter-keys">${keys}</div>
   </div>`;
 }
@@ -75,6 +76,13 @@ export class Hud {
   update(p1, p2, secondsLeft) {
     el('hp-p1').style.width = `${Math.max(0, p1.hp)}%`;
     el('hp-p2').style.width = `${Math.max(0, p2.hp)}%`;
+    // Ghost bars trail the real fill, so lost health reads as a chunk.
+    el('ghost-p1').style.width = `${Math.max(0, p1.hp)}%`;
+    el('ghost-p2').style.width = `${Math.max(0, p2.hp)}%`;
+    el('meter-p1').style.width = `${Math.max(0, Math.min(100, p1.meter))}%`;
+    el('meter-p2').style.width = `${Math.max(0, Math.min(100, p2.meter))}%`;
+    el('meterbar-p1').classList.toggle('full', p1.meter >= 100);
+    el('meterbar-p2').classList.toggle('full', p2.meter >= 100);
     el('timer').textContent = String(Math.max(0, Math.ceil(secondsLeft)));
     el('timer').classList.toggle('low', secondsLeft <= 10);
     el('pips-p1').textContent = '●'.repeat(p1.wins) + '○'.repeat(Math.max(0, 2 - p1.wins));
@@ -103,6 +111,30 @@ export class Hud {
     const t = el('tag');
     t.textContent = text;
     t.classList.remove('hidden');
+  }
+
+  // COUNTER! popup at the contact point. Stage x is in fighting-plane
+  // units; the camera frames roughly ±5.8 units wide and y 1.15 centre,
+  // so map the point straight to viewport percentages.
+  showCounter(stageX, stageY) {
+    const t = el('counter-pop');
+    const leftPct = 50 + (stageX / 5.8) * 50;
+    const topPct = 50 - ((stageY - 1.15) / 3.3) * 50;
+    t.style.left = `${Math.max(8, Math.min(92, leftPct))}%`;
+    t.style.top = `${Math.max(10, Math.min(80, topPct))}%`;
+    t.classList.remove('hidden');
+    t.classList.remove('pop');
+    void t.offsetWidth; // restart the pop animation
+    t.classList.add('pop');
+    clearTimeout(this._counterTimer);
+    this._counterTimer = setTimeout(() => t.classList.add('hidden'), 750);
+  }
+
+  // Persistent COUNTER! for staged screenshots (no auto-hide).
+  showCounterStill(stageX, stageY) {
+    clearTimeout(this._counterTimer);
+    this.showCounter(stageX, stageY);
+    clearTimeout(this._counterTimer);
   }
 
   showWinner(name, colorCss) {
