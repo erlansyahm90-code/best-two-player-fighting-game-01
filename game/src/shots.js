@@ -32,15 +32,19 @@ export function stageShot(name, game) {
     p2.hp = 62; // chunked health bar
     p1.meter = 100; // SCRAP METER full and glowing: SUPER ready
     p2.meter = 35;
+    // At max range: far enough left that the fully extended fist lands ON
+    // Sprocket's surface instead of disappearing inside the body sphere.
+    resetFighterForRound(p1, -1.65, 1);
     startMove(p1, 'heavy');
     p1.moveFrame = 14; // first active frame: fist at full extension
     p2.state = 'hitstun';
     p2.stateFrame = 2;
-    p2.y = 0.32; // feet off the ground
+    p2.y = 0.5; // feet clearly off the ground
     p2.lastMoveDamage = 14;
     p2.flash = 8;
-    game.fx.spawnHitSparks(0.85, 1.55, 'big');
-    game.fx.spawnHitSparks(0.7, 1.3, 'small');
+    // Bursts at the contact point on Sprocket's near cheek, fist proud.
+    game.fx.spawnHitSparks(0.6, 1.8, 'big');
+    game.fx.spawnHitSparks(0.45, 1.5, 'small');
     game.hud.update(p1, p2, 47);
     game.hud.setBanner('');
     return;

@@ -30,7 +30,7 @@ export class Effects {
       group.add(spike);
     }
     const core = new THREE.Mesh(
-      new THREE.SphereGeometry(kind === 'big' ? 0.34 : 0.21, 10, 10),
+      new THREE.SphereGeometry(kind === 'big' ? 0.28 : 0.21, 10, 10),
       new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true }),
     );
     group.add(core);
